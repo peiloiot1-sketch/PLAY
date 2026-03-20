@@ -3,28 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>פלאפי פלאו - RETRO ARCADE</title>
+    <title>FLAPPY FLOW - RETRO ARCADE</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
-        /* הסרת פסי גלילה בכל הדפדפנים */
-        ::-webkit-scrollbar {
-            display: none;
-        }
-        
-        * {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
+        /* הסרת פסי גלילה */
+        ::-webkit-scrollbar { display: none; }
+        * { -ms-overflow-style: none; scrollbar-width: none; user-select: none; outline: none; -webkit-tap-highlight-color: transparent; }
 
         body {
             font-family: 'Press Start 2P', cursive;
             margin: 0;
             overflow: hidden;
             background-color: #000;
-            touch-action: manipulation;
             color: #fff;
         }
 
@@ -76,11 +67,9 @@
             text-transform: uppercase;
         }
 
-        .btn:active {
-            transform: translateY(2px);
-            border-bottom-width: 2px;
-        }
+        .btn:active { transform: translateY(2px); border-bottom-width: 2px; }
 
+        /* HUD */
         #hud {
             position: absolute;
             top: 20px;
@@ -93,9 +82,8 @@
             pointer-events: none;
         }
 
-        .hud-item { display: flex; flex-direction: column; gap: 5px; }
         #score-display { font-size: 1.5rem; color: #00d2ff; text-shadow: 2px 2px 0 #000; }
-        #coin-display { font-size: 0.8rem; color: #ffd700; text-shadow: 1px 1px 0 #000; }
+        #coin-display { font-size: 0.8rem; color: #ffd700; text-shadow: 1px 1px 0 #000; margin-top: 5px; }
 
         #pause-btn {
             pointer-events: auto;
@@ -103,7 +91,6 @@
             padding: 8px; font-size: 0.8rem; cursor: pointer;
         }
 
-        /* מסכי תפריט */
         .screen {
             background: rgba(0,0,0,0.95);
             width: 100%; height: 100%;
@@ -119,49 +106,45 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px 0;
+            padding: 40px 0;
             scroll-behavior: smooth;
         }
 
+        /* מפת שלבים */
+        .map-path { display: flex; flex-direction: column-reverse; gap: 45px; position: relative; }
+        .map-node {
+            width: 65px; height: 65px; background: #34495e; border: 4px solid #7f8c8d;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; position: relative; z-index: 2;
+        }
+        .map-node.active { background: #f1c40f; border-color: #fff; box-shadow: 0 0 15px #f1c40f; color: #000; }
+        .map-node.completed { background: #2ecc71; border-color: #27ae60; }
+        .path-line { position: absolute; width: 6px; background: #555; left: 50%; transform: translateX(-50%); z-index: 1; height: 100%; }
+
+        /* חנות */
         .shop-grid {
             display: grid; grid-template-columns: repeat(2, 1fr);
             gap: 15px; width: 100%; max-width: 400px;
-            margin: 20px 0; overflow-y: auto;
+            margin: 20px 0; overflow-y: auto; padding: 10px;
         }
-
         .shop-item {
             background: #2c3e50; border: 3px solid #7f8c8d;
             padding: 15px; border-radius: 10px; text-align: center;
             display: flex; flex-direction: column; align-items: center; gap: 10px;
         }
-
         .shop-item.owned { border-color: #2ecc71; }
         .shop-item.selected { border-color: #f1c40f; background: #34495e; }
 
-        /* מפת שלבים */
-        .map-path { display: flex; flex-direction: column-reverse; gap: 40px; margin: 20px 0; position: relative; }
-        .map-node {
-            width: 60px; height: 60px; background: #34495e; border: 3px solid #7f8c8d;
-            border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            font-size: 0.7rem; position: relative; z-index: 2;
-        }
-        .map-node.active { background: #f1c40f; border-color: #fff; box-shadow: 0 0 10px #f1c40f; color: #000; }
-        .map-node.completed { background: #2ecc71; border-color: #27ae60; }
-        .path-line { position: absolute; width: 4px; background: #555; left: 50%; transform: translateX(-50%); z-index: 1; height: 100%; }
-
-        /* שכבות אנימציה וטיימר */
+        /* אנימציות */
         #coin-animation-overlay, #countdown-overlay, #ready-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.95); z-index: 200; display: none;
             flex-direction: column; align-items: center; justify-content: center;
             pointer-events: auto;
         }
-        #countdown-text, #ready-text { font-size: 6rem; color: #fff; text-shadow: 0 0 20px #000; text-align: center; }
-        #ready-text { font-size: 2.5rem; }
-        .blink { animation: blink 0.4s infinite; }
-        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
-        /* חריץ מטבע */
+        #countdown-text { font-size: 6rem; text-shadow: 0 0 20px #000; }
+        #ready-text { font-size: 2rem; color: #fff; text-align: center; }
+        
         .coin-slot {
             width: 100px; height: 160px; background: #222; border: 4px solid #555; position: relative; border-radius: 10px; margin-bottom: 20px;
         }
@@ -178,9 +161,9 @@
             60% { top: 50%; opacity: 1; transform: scale(0.8) rotate(45deg); }
             100% { top: 50%; opacity: 0; transform: scale(0.1) rotate(90deg); }
         }
-        .animate-coin {
-            animation: insertCoinAnim 0.8s ease-in forwards;
-        }
+        .animate-coin { animation: insertCoinAnim 0.8s ease-in forwards; }
+        .blink { animation: blink 0.4s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
         .modal { background: #2c3e50; padding: 20px; border: 4px solid #f1c40f; text-align: center; width: 90%; max-width: 400px; pointer-events: auto; }
         .hidden { display: none !important; }
@@ -188,7 +171,7 @@
 </head>
 <body>
 
-    <!-- אנימציית הכנסת מטבע -->
+    <!-- שכבת הכנסת מטבע -->
     <div id="coin-animation-overlay">
         <div class="coin-slot">
             <div class="slot-hole"></div>
@@ -198,20 +181,20 @@
         <div id="credit-msg" class="text-yellow-400 text-2xl blink">CREDIT 01</div>
     </div>
 
-    <!-- טיימר ספירה לאחור -->
+    <!-- שכבת ספירה לאחור -->
     <div id="countdown-overlay">
         <div id="countdown-text">3</div>
     </div>
 
-    <!-- מסך המתנה לפני תחילת שלב -->
+    <!-- שכבת מוכנות ללחיצה -->
     <div id="ready-overlay" onclick="finalStart()">
-        <div id="ready-text" class="blink">TAP TO FLAP</div>
+        <div id="ready-text" class="blink">TAP TO START</div>
         <div class="text-blue-400 mt-8 text-sm">LEVEL READY</div>
     </div>
 
     <!-- תצוגת HUD -->
     <div id="hud">
-        <div class="hud-item">
+        <div class="flex flex-col">
             <div id="score-display">00</div>
             <div id="coin-display">💰 0</div>
         </div>
@@ -219,7 +202,7 @@
     </div>
 
     <div id="ui-layer">
-        <!-- מסך מפת שלבים -->
+        <!-- מסך התחלה / מפה -->
         <div id="start-screen" class="screen">
             <h1 class="text-2xl mt-4 mb-2 text-cyan-400 text-center">FLAPPY FLOW</h1>
             <div class="flex gap-4 mb-4">
@@ -227,7 +210,9 @@
             </div>
             
             <div id="map-scroll-container">
-                <div class="map-path" id="map-container"></div>
+                <div class="map-path" id="map-container">
+                    <div class="path-line"></div>
+                </div>
             </div>
 
             <div class="mt-4 pb-4">
@@ -235,15 +220,15 @@
             </div>
         </div>
 
-        <!-- מסך חנות סקינים -->
+        <!-- מסך חנות -->
         <div id="shop-screen" class="screen hidden">
             <h1 class="text-xl text-yellow-400">SKIN SHOP</h1>
-            <div id="shop-coins" class="text-sm my-2">💰 0</div>
+            <div id="shop-coins-display" class="text-sm my-2">💰 0</div>
             <div class="shop-grid" id="shop-grid"></div>
             <button class="btn bg-gray-600 mt-auto" onclick="showHome()">BACK</button>
         </div>
 
-        <!-- מסך סיום משחק -->
+        <!-- מסך סיום -->
         <div id="game-over-screen" class="modal hidden">
             <h2 class="text-xl font-bold mb-4 text-red-500">GAME OVER</h2>
             <p id="final-animal" class="text-5xl mb-4">🐦</p>
@@ -260,10 +245,10 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         
-        // רפרנסים לאלמנטים ב-UI
+        // הגדרת אלמנטים
         const scoreDisplay = document.getElementById('score-display');
         const coinDisplay = document.getElementById('coin-display');
-        const shopCoins = document.getElementById('shop-coins');
+        const shopCoinsDisplay = document.getElementById('shop-coins-display');
         const pauseBtn = document.getElementById('pause-btn');
         const startScreen = document.getElementById('start-screen');
         const shopScreen = document.getElementById('shop-screen');
@@ -277,11 +262,10 @@
         const countdownText = document.getElementById('countdown-text');
         const readyOverlay = document.getElementById('ready-overlay');
         const creditMsg = document.getElementById('credit-msg');
-        
-        // נתונים ושמירה מקומית (פר-מכשיר)
+
+        // נתוני משחק ושמירה
         let gameData = {
             totalCoins: 0,
-            highScore: 0,
             currentLevel: 1,
             ownedSkins: [0], 
             equippedSkin: 0
@@ -298,35 +282,28 @@
             { id: 7, emoji: "👑", price: 500 }
         ];
 
-        const levelGoals = [30, 60, 90, 120, 150, 180, 210, 240];
+        const levelGoals = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300];
 
         function loadData() {
             try {
-                const saved = localStorage.getItem('flappyFlowArcade_v2');
-                if (saved) {
-                    gameData = {...gameData, ...JSON.parse(saved)};
-                }
-            } catch (e) {
-                console.warn("Storage access denied.");
-            }
+                const saved = localStorage.getItem('flappyFlow_Arcade_v3');
+                if (saved) gameData = {...gameData, ...JSON.parse(saved)};
+            } catch (e) { console.error("LocalStorage load error"); }
             updateHUD();
         }
 
         function saveData() {
             try {
-                localStorage.setItem('flappyFlowArcade_v2', JSON.stringify(gameData));
-            } catch (e) {
-                console.warn("Storage write denied.");
-            }
+                localStorage.setItem('flappyFlow_Arcade_v3', JSON.stringify(gameData));
+            } catch (e) { console.error("LocalStorage save error"); }
         }
 
         function updateHUD() {
-            if (scoreDisplay) scoreDisplay.style.color = "#00d2ff"; // כחול ניאון
             if (coinDisplay) coinDisplay.innerText = `💰 ${gameData.totalCoins}`;
-            if (shopCoins) shopCoins.innerText = `💰 ${gameData.totalCoins}`;
+            if (shopCoinsDisplay) shopCoinsDisplay.innerText = `💰 ${gameData.totalCoins}`;
         }
 
-        // לוגיקת תפריטים
+        // ניהול תפריטים
         function showShop() {
             startScreen.classList.add('hidden');
             shopScreen.classList.remove('hidden');
@@ -342,18 +319,16 @@
 
         function renderShop() {
             const grid = document.getElementById('shop-grid');
-            if (!grid) return;
             grid.innerHTML = '';
             skins.forEach((skin, index) => {
-                const item = document.createElement('div');
                 const isOwned = gameData.ownedSkins.includes(index);
                 const isSelected = gameData.equippedSkin === index;
-                
+                const item = document.createElement('div');
                 item.className = `shop-item ${isOwned ? 'owned' : ''} ${isSelected ? 'selected' : ''}`;
                 item.innerHTML = `
                     <div class="text-3xl">${skin.emoji}</div>
-                    <div class="text-[0.5rem] mt-1">${isOwned ? 'OWNED' : 'PRICE: ' + skin.price}</div>
-                    <button class="btn mt-2 !text-[0.5rem] !p-1" onclick="handleShopAction(${index})">
+                    <div class="text-[0.45rem] mt-1">${isOwned ? 'OWNED' : 'COST: ' + skin.price}</div>
+                    <button class="btn mt-2 !text-[0.45rem] !p-1 w-full" onclick="handleShopAction(${index})">
                         ${isOwned ? (isSelected ? 'EQUIPPED' : 'SELECT') : 'BUY'}
                     </button>
                 `;
@@ -365,14 +340,10 @@
             const skin = skins[index];
             if (gameData.ownedSkins.includes(index)) {
                 gameData.equippedSkin = index;
-            } else {
-                if (gameData.totalCoins >= skin.price) {
-                    gameData.totalCoins -= skin.price;
-                    gameData.ownedSkins.push(index);
-                    gameData.equippedSkin = index;
-                } else {
-                    return; 
-                }
+            } else if (gameData.totalCoins >= skin.price) {
+                gameData.totalCoins -= skin.price;
+                gameData.ownedSkins.push(index);
+                gameData.equippedSkin = index;
             }
             saveData();
             updateHUD();
@@ -380,7 +351,6 @@
         }
 
         function generateMap() {
-            if (!mapContainer) return;
             mapContainer.innerHTML = '<div class="path-line"></div>';
             levelGoals.forEach((goal, index) => {
                 const lvlNum = index + 1;
@@ -389,21 +359,17 @@
                 node.innerHTML = `<span>${goal}</span>`;
                 mapContainer.appendChild(node);
             });
-            if (startBtn) startBtn.innerText = `LVL ${gameData.currentLevel} START`;
+            startBtn.innerText = `START LVL ${gameData.currentLevel}`;
             
             setTimeout(() => {
-                if (mapScrollContainer) {
-                    const activeNode = mapContainer.querySelector('.active');
-                    if (activeNode) {
-                        const topPos = activeNode.offsetTop;
-                        const containerHeight = mapScrollContainer.offsetHeight;
-                        mapScrollContainer.scrollTop = topPos - (containerHeight / 2) + 30;
-                    }
+                const active = mapContainer.querySelector('.active');
+                if (active) {
+                    mapScrollContainer.scrollTop = active.offsetTop - (mapScrollContainer.offsetHeight / 2) + 32;
                 }
             }, 50);
         }
 
-        // לוגיקת המשחק
+        // לוגיקת ליבת המשחק
         let gameRunning = false;
         let isPaused = false;
         let isWaitingForInput = false;
@@ -412,11 +378,11 @@
         let frameCount = 0;
         
         const GRAVITY = 0.28;
-        const JUMP = -5.5;
-        const PIPE_WIDTH = 70;
-        const PIPE_GAP = 210;
-        const PIPE_SPEED = 3.3;
-        const SPAWN_RATE = 90;
+        const JUMP = -5.6;
+        const PIPE_WIDTH = 75;
+        const PIPE_GAP = 215;
+        const PIPE_SPEED = 3.4;
+        const SPAWN_RATE = 85;
 
         let bird = { x: 50, y: 0, velocity: 0, radius: 18 };
 
@@ -424,42 +390,37 @@
             startScreen.classList.add('hidden');
             gameOverScreen.classList.add('hidden');
             
-            if (coinOverlay) coinOverlay.style.display = 'flex';
-            if (creditMsg) creditMsg.innerText = `CREDIT ${gameData.currentLevel.toString().padStart(2, '0')}`;
+            coinOverlay.style.display = 'flex';
+            creditMsg.innerText = `CREDIT ${gameData.currentLevel.toString().padStart(2, '0')}`;
             
             coinElement.classList.remove('animate-coin');
-            void coinElement.offsetWidth; 
+            void coinElement.offsetWidth;
             coinElement.classList.add('animate-coin');
 
             setTimeout(() => {
-                if (coinOverlay) coinOverlay.style.display = 'none';
-                startCountdown(() => {
-                    prepareGame();
-                });
-            }, 1400); 
+                coinOverlay.style.display = 'none';
+                startCountdown(() => prepareGame());
+            }, 1400);
         }
 
         function startCountdown(callback) {
-            if (countdownOverlay) countdownOverlay.style.display = 'flex';
+            countdownOverlay.style.display = 'flex';
             let count = 3;
             
-            const updateUI = (c) => {
-                if (!countdownText) return;
+            const updateCountUI = (c) => {
                 countdownText.innerText = c;
-                if (c === 3) countdownText.style.color = "#ff0000"; 
-                else if (c === 2) countdownText.style.color = "#ffff00"; 
-                else if (c === 1) countdownText.style.color = "#00ff00"; 
+                if (c === 3) countdownText.style.color = "#ff0000"; // אדום
+                else if (c === 2) countdownText.style.color = "#ffff00"; // צהוב
+                else if (c === 1) countdownText.style.color = "#00ff00"; // ירוק
             };
 
-            updateUI(count);
-            
+            updateCountUI(count);
             const timer = setInterval(() => {
                 count--;
-                if (count > 0) {
-                    updateUI(count);
-                } else {
+                if (count > 0) updateCountUI(count);
+                else {
                     clearInterval(timer);
-                    if (countdownOverlay) countdownOverlay.style.display = 'none';
+                    countdownOverlay.style.display = 'none';
                     callback();
                 }
             }, 1000);
@@ -468,25 +429,25 @@
         function prepareGame() {
             gameRunning = true;
             isPaused = false;
-            isWaitingForInput = true; 
+            isWaitingForInput = true;
             score = 0;
             pipes = [];
             frameCount = 0;
-            bird.y = canvas.height / 2;
-            bird.velocity = 0; 
+            bird.y = canvas.height / 2; // התחלה מהמרכז
+            bird.velocity = 0;
+
+            // יצירת עמודים ראשונים מיידית
+            spawnPipe(canvas.width + 100);
             
-            spawnInitialPipes();
-            
-            if (scoreDisplay) scoreDisplay.innerText = "00";
-            if (pauseBtn) pauseBtn.classList.remove('hidden');
-            
+            scoreDisplay.innerText = "00";
+            pauseBtn.classList.remove('hidden');
             readyOverlay.style.display = 'flex';
             draw();
         }
 
-        function spawnInitialPipes() {
+        function spawnPipe(xPos) {
             const h = Math.random() * (canvas.height - PIPE_GAP - 300) + 150;
-            pipes.push({ x: canvas.width, top: h, passed: false, coinGiven: false });
+            pipes.push({ x: xPos, top: h, passed: false, coinGiven: false });
         }
 
         function finalStart() {
@@ -507,7 +468,7 @@
             document.getElementById('final-coins').innerText = `TOTAL COINS: ${gameData.totalCoins}`;
             document.getElementById('final-animal').innerText = skins[gameData.equippedSkin].emoji;
             gameOverScreen.classList.remove('hidden');
-            if (pauseBtn) pauseBtn.classList.add('hidden');
+            pauseBtn.classList.add('hidden');
         }
 
         function update() {
@@ -519,30 +480,33 @@
             if (bird.y + bird.radius > canvas.height || bird.y - bird.radius < 0) endGame();
 
             if (frameCount % SPAWN_RATE === 0 && frameCount > 0) {
-                const h = Math.random() * (canvas.height - PIPE_GAP - 300) + 150;
-                pipes.push({ x: canvas.width, top: h, passed: false, coinGiven: false });
+                spawnPipe(canvas.width);
             }
 
             pipes.forEach((p, i) => {
                 p.x -= PIPE_SPEED;
                 
+                // פגיעה בעמודים
                 if (bird.x + bird.radius > p.x && bird.x - bird.radius < p.x + PIPE_WIDTH) {
                     if (bird.y - bird.radius < p.top || bird.y + bird.radius > p.top + PIPE_GAP) endGame();
                 }
 
+                // ניקוד
                 if (!p.passed && bird.x > p.x + PIPE_WIDTH) {
                     score++;
                     p.passed = true;
-                    if (scoreDisplay) scoreDisplay.innerText = score.toString().padStart(2, '0');
+                    scoreDisplay.innerText = score.toString().padStart(2, '0');
                     
+                    // מטבע כל 5 עמודים
                     if (score % 5 === 0 && !p.coinGiven) {
                         gameData.totalCoins++;
                         p.coinGiven = true;
                         updateHUD();
                     }
 
-                    const target = levelGoals[gameData.currentLevel - 1];
-                    if (score >= target) {
+                    // בדיקת מעבר שלב
+                    const currentGoal = levelGoals[gameData.currentLevel - 1];
+                    if (score >= currentGoal) {
                         gameData.currentLevel++;
                         gameRunning = false;
                         saveData();
@@ -559,10 +523,13 @@
             ctx.fillStyle = "#1a1a2e";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             
+            // גריד רטרו
             ctx.strokeStyle = "rgba(0, 210, 255, 0.1)";
+            ctx.lineWidth = 1;
             for(let i=0; i<canvas.width; i+=40) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke(); }
             for(let j=0; j<canvas.height; j+=40) { ctx.beginPath(); ctx.moveTo(0, j); ctx.lineTo(canvas.width, j); ctx.stroke(); }
 
+            // צינורות
             pipes.forEach(p => {
                 ctx.fillStyle = "#39ff14";
                 ctx.fillRect(p.x, 0, PIPE_WIDTH, p.top);
@@ -572,9 +539,10 @@
                 ctx.fillRect(p.x - 5, p.top + PIPE_GAP, PIPE_WIDTH + 10, 15);
             });
 
-            ctx.font = "40px Arial";
+            // ציפור / שחקן
+            ctx.font = "42px Arial";
             ctx.textAlign = "center";
-            ctx.fillText(skins[gameData.equippedSkin].emoji, bird.x, bird.y + 12);
+            ctx.fillText(skins[gameData.equippedSkin].emoji, bird.x, bird.y + 14);
 
             update();
             requestAnimationFrame(draw);
@@ -588,6 +556,7 @@
             if (gameRunning && !isPaused) bird.velocity = JUMP;
         }
 
+        // אתחול
         window.onload = () => {
             loadData();
             generateMap();
@@ -608,10 +577,7 @@
             if (e.code === 'KeyP') togglePause();
         });
         canvas.addEventListener('mousedown', jump);
-        canvas.addEventListener('touchstart', e => { 
-            e.preventDefault(); 
-            jump(); 
-        }, {passive:false});
+        canvas.addEventListener('touchstart', e => { e.preventDefault(); jump(); }, {passive:false});
 
     </script>
 </body>
